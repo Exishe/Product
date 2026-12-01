@@ -7,12 +7,23 @@ import { LoginForm } from "@/features/auth/login-form";
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-export async function generateMetadata(): Promise<Metadata> {
+// A shared sign-in link shows the staff screens. ?for=kitchen or ?for=waiter
+// (only the preview changes, the sign-in is the same) picks that screen.
+const SHARE_FOR = ["kitchen", "waiter"] as const;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ for?: string | string[] }>;
+}): Promise<Metadata> {
   const t = await getTranslations();
-  const title = `${t("auth.login.title")} · ${t("brand.name")}`;
-  const description = t("auth.login.subtitle");
-  // A shared sign-in link (kitchen and waiter logins) shows the staff screens.
-  const images = [{ url: `/og/staff-${await getLocale()}.jpg`, width: 1200, height: 630, alt: title }];
+  const raw = (await searchParams).for;
+  const role = SHARE_FOR.find((r) => r === (Array.isArray(raw) ? raw[0] : raw));
+  const title = role
+    ? `${t(`landing.features.${role}.title`)} · ${t("brand.name")}`
+    : `${t("auth.login.title")} · ${t("brand.name")}`;
+  const description = role ? t(`landing.features.${role}.text`) : t("auth.login.subtitle");
+  const images = [{ url: `/og/${role ?? "staff"}-${await getLocale()}.jpg`, width: 1200, height: 630, alt: title }];
   return {
     title,
     description,

@@ -27,8 +27,8 @@ const PHONE = { width: 840, height: 1376 };
 const WIDE = { width: 1440, height: 1376 };
 
 // The hero picture: one phone screen of the live demo menu (blue palette,
-// 390x780 at 2x), shown whole in a thin phone frame.
-const HERO = { width: 780, height: 1560 };
+// 390x625 at 2x, about as tall as the text beside it), in a thin phone frame.
+const HERO = { width: 780, height: 1250 };
 
 const STEPS = ["step1", "step2", "step3"] as const;
 // Three facts the hero doesn't already say: the offline queue, the CSV export
@@ -209,7 +209,7 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
             <a
               href={demoHref}
               aria-label={t("ctaDemo")}
-              className="mx-auto block w-full max-w-[300px] overflow-hidden rounded-[36px] border-[6px] border-[#0f172a] bg-[#0f172a] shadow-[0_24px_48px_-20px_rgb(29_78_216/0.35)] lg:max-w-[320px]"
+              className="mx-auto block w-full max-w-[280px] overflow-hidden rounded-[36px] border-[6px] border-[#0f172a] bg-[#0f172a] shadow-[0_24px_48px_-20px_rgb(29_78_216/0.35)] lg:max-w-[290px]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- static webp at 2x, sized below; no image runtime on the landing */}
               <img
