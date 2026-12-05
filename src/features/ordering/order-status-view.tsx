@@ -738,7 +738,7 @@ export function OrderStatusView({
   if (phase === "loading") {
     return slow ? (
       <main
-        className={`mx-auto w-full ${ORDER_COLUMN} flex-1 animate-pulse px-4 pt-5 md:px-8 md:pt-10`}
+        className={`mx-auto w-full ${ORDER_BAR} flex-1 animate-pulse px-4 pt-5 md:px-8 md:pt-10`}
         aria-busy="true"
       >
         <div className="rounded-chip bg-mist h-10 w-2/3" />
@@ -776,7 +776,7 @@ export function OrderStatusView({
     return (
       <main
         data-order-empty=""
-        className={`mx-auto w-full ${ORDER_COLUMN} flex-1 px-4 md:px-8 ${DOCK_SPACE}`}
+        className={`mx-auto w-full ${ORDER_BAR} flex-1 px-4 md:px-8 ${DOCK_SPACE}`}
       >
         <OrderEmpty
           title={t("order.empty")}
@@ -955,15 +955,15 @@ export function OrderStatusView({
   );
 
   return (
-    // One centred column at every width (ADR-096, ADR-097): the state, its
-    // bar and the wait first, then the order and the waiter, then the showcase
-    // and the games, all on the column the café's bar above uses too, so every
-    // hairline is the column's width and nothing hangs at the screen's edge.
+    // The whole screen at every width (the owner, 5 Dec): a phone's full
+    // width, and from 1024 px the café bar's 1440 px, so on a computer the
+    // order, «You could add» (in its wide orbit layout) and the games run
+    // from left to right like the menu, not in a narrow column.
     <main
       data-order-page=""
-      className={`mx-auto w-full ${ORDER_COLUMN} flex-1 px-4 pt-5 md:px-8 md:pt-8 ${notes.length > 0 ? DOCK_SPACE_TALL : DOCK_SPACE}`}
+      className={`mx-auto w-full ${ORDER_BAR} flex-1 px-4 pt-5 md:px-8 md:pt-8 ${notes.length > 0 ? DOCK_SPACE_TALL : DOCK_SPACE}`}
     >
-      <div className="grid max-w-[44rem] gap-6 lg:gap-8">
+      <div className="grid gap-6 lg:gap-8">
         <div className="order-2 min-w-0">
           {latest && (
             <OrderCard

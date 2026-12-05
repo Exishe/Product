@@ -362,10 +362,15 @@
     display: none;
   }
 
+  /* The plates swing on the same orbit, but inside their own round window:
+     the outgoing plate leaves through its edge instead of hanging over the
+     heading until the swap ends (the owner, 5 Dec). */
   .plates {
     position: relative;
     top: auto;
     left: auto;
+    overflow: hidden;
+    border-radius: 50%;
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: start;
