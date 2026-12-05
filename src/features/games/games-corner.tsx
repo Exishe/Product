@@ -117,7 +117,8 @@ export function GamesCorner({
           )}
         </div>
         {/* A strip that runs on past the column: the right edge fades, as the
-            menu's tab row does, so the cut reads as "more this way". */}
+            menu's tab row does, so the cut reads as "more this way". From
+            1024 px the cards share the page's full width (the owner, 5 Dec). */}
         <ul
           id="games-strip"
           ref={strip}
@@ -133,7 +134,7 @@ export function GamesCorner({
           }`}
         >
           {GAMES.map((g) => (
-            <li key={g.id} className="w-[min(72%,17rem)] flex-none snap-start md:w-[13.5rem]">
+            <li key={g.id} className="w-[min(72%,17rem)] flex-none snap-start md:w-[13.5rem] lg:w-auto lg:min-w-0 lg:flex-1">
               <button
                 type="button"
                 onClick={() => setOpen(g.id)}

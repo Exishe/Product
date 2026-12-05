@@ -94,6 +94,9 @@ export function DishOrbit({
   const { t, locale } = useGuestI18n();
   const n = dishes.length;
   const [index, setIndex] = useState(0);
+  // The dish the «Add · price» button is for: it changes with the text, not
+  // at the click, so the button never shows the next dish's price early.
+  const [actIndex, setActIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const plates = useRef<(HTMLDivElement | null)[]>([]);
   const heads = useRef<(HTMLDivElement | null)[]>([]);
@@ -157,7 +160,16 @@ export function DishOrbit({
     root.current?.style.setProperty("--tint", TINTS[to % TINTS.length]!);
     running.current.forEach((a) => a.cancel());
     running.current = [];
+    // A switch that interrupted the last one (a tap as the carousel turned by
+    // itself) starts from a clean state: only the dish on screen is shown, so
+    // no half-swapped title or text stays under the new one.
+    for (let i = 0; i < n; i++) {
+      set(plates.current, i, i === from);
+      set(heads.current, i, i === from);
+      set(bodies.current, i, i === from);
+    }
     if (from === to || reduced.current) {
+      setActIndex(to);
       for (let i = 0; i < n; i++) {
         set(plates.current, i, i === to);
         set(heads.current, i, i === to);
@@ -182,29 +194,56 @@ export function DishOrbit({
     const toBody = bodies.current[to];
     // plates: out over the top, the next swings in from the far side
     set(plates.current, to, true);
+    // The stacked layout (a phone): the plates swing inside their round
+    // window, and the name, price, description and button change together in
+    // one short fade, so the old and new text never draw over each other.
+    const stacked = (root.current?.clientWidth ?? 960) < 768;
     go(fromPlate, [{ transform: "rotate(0deg)" }, { transform: `rotate(${SWING * dir}deg)` }], 620, "cubic-bezier(0.5,0,0.9,0.5)");
     go(toPlate, [{ transform: `rotate(${-SWING * dir}deg)`, opacity: 0.2 }, { transform: "rotate(0deg)", opacity: 1 }], 950, "cubic-bezier(0.15,0.8,0.2,1)", 300);
-    // titles: the old ones wipe out, then the new ones wipe in
-    const [o1, o2] = [fromHead?.querySelector("[data-t1]"), fromHead?.querySelector("[data-t2]")];
-    const [i1, i2] = [toHead?.querySelector("[data-t1]"), toHead?.querySelector("[data-t2]")];
-    go(o1, [{ clipPath: SHOW }, { clipPath: HIDE_1 }], 420, "cubic-bezier(0.5,0,0.9,0.5)");
-    go(o2, [{ clipPath: SHOW }, { clipPath: HIDE_2 }], 420, "cubic-bezier(0.5,0,0.9,0.5)", 60);
-    go(i1, [{ clipPath: HIDE_1 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 550);
-    go(i2, [{ clipPath: HIDE_2 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 620);
-    const swapAt = window.setTimeout(() => {
-      set(heads.current, from, false);
-      set(heads.current, to, true);
-    }, 500);
-    // card: cross over, the new rows rise in turn
-    go(fromBody, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], 300, "ease-in", 50);
-    const bodySwap = window.setTimeout(() => {
-      set(bodies.current, from, false);
-      set(bodies.current, to, true);
-    }, 380);
-    if (toBody)
-      Array.from(toBody.children).forEach((row, k) =>
-        go(row, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], 500, "ease-out", 400 + k * 60),
-      );
+    let swaps: number[];
+    if (stacked) {
+      const fade = (el: Element | null | undefined, out: boolean, delay = 0) =>
+        go(el, out ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], out ? 160 : 260, out ? "ease-in" : "ease-out", delay);
+      fade(fromHead, true);
+      fade(fromBody, true);
+      const acts = root.current?.querySelector("[data-acts]");
+      fade(acts, true);
+      swaps = [
+        window.setTimeout(() => {
+          set(heads.current, from, false);
+          set(heads.current, to, true);
+          set(bodies.current, from, false);
+          set(bodies.current, to, true);
+          setActIndex(to);
+          fade(toHead, false);
+          fade(toBody, false);
+          fade(acts, false);
+        }, 180),
+      ];
+    } else {
+      // titles: the old ones wipe out, then the new ones wipe in
+      const [o1, o2] = [fromHead?.querySelector("[data-t1]"), fromHead?.querySelector("[data-t2]")];
+      const [i1, i2] = [toHead?.querySelector("[data-t1]"), toHead?.querySelector("[data-t2]")];
+      go(o1, [{ clipPath: SHOW }, { clipPath: HIDE_1 }], 420, "cubic-bezier(0.5,0,0.9,0.5)");
+      go(o2, [{ clipPath: SHOW }, { clipPath: HIDE_2 }], 420, "cubic-bezier(0.5,0,0.9,0.5)", 60);
+      go(i1, [{ clipPath: HIDE_1 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 550);
+      go(i2, [{ clipPath: HIDE_2 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 620);
+      const swapAt = window.setTimeout(() => {
+        set(heads.current, from, false);
+        set(heads.current, to, true);
+      }, 500);
+      // card: cross over, the new rows rise in turn
+      go(fromBody, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], 300, "ease-in", 50);
+      const bodySwap = window.setTimeout(() => {
+        set(bodies.current, from, false);
+        set(bodies.current, to, true);
+      }, 380);
+      if (toBody)
+        Array.from(toBody.children).forEach((row, k) =>
+          go(row, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], 500, "ease-out", 400 + k * 60),
+        );
+      swaps = [swapAt, bodySwap, window.setTimeout(() => setActIndex(to), 500)];
+    }
     // the band stretches along the orbit, then settles into the next dish's span
     tweenArc(SWEEP, 600);
     const settle = window.setTimeout(() => tweenArc(rest, 850), 600);
@@ -219,7 +258,7 @@ export function DishOrbit({
     }, 1350);
     shown.current = to;
     return () => {
-      [swapAt, bodySwap, settle, done].forEach(window.clearTimeout);
+      [...swaps, settle, done].forEach(window.clearTimeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the swap runs on a change of dish only
   }, [index, n]);
@@ -239,6 +278,7 @@ export function DishOrbit({
   const go = (to: number) => setIndex(wrap(to, n));
   const start = Math.max(0, Math.min(index - 1, n - 4));
   const current = dishes[index] ?? dishes[0]!;
+  const act = dishes[actIndex] ?? current;
   const status = `${index + 1} / ${n}: ${current.name}`;
 
   return (
@@ -353,16 +393,16 @@ export function DishOrbit({
             })}
           </div>
 
-          <div className={styles.acts}>
-            {onAdd && !current.choose ? (
+          <div className={styles.acts} data-acts="">
+            {onAdd && !act.choose ? (
               <button
                 type="button"
-                onClick={() => onAdd(current.id)}
+                onClick={() => onAdd(act.id)}
                 className="border-line-strong text-ink hover:bg-chip rounded-pill inline-flex min-h-12 items-center gap-2 border px-6 font-semibold transition-transform duration-150 active:scale-95"
               >
                 {t("sheet.add")}
                 <span aria-hidden="true">·</span>
-                <span className="num whitespace-nowrap">{formatAmd(current.price, locale as Locale)}</span>
+                <span className="num whitespace-nowrap">{formatAmd(act.price, locale as Locale)}</span>
               </button>
             ) : (
               <a
