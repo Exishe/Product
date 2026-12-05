@@ -72,7 +72,10 @@ jobs:
     # Runs after the cloud database is up to date (or when migrate is skipped,
     # as on pull requests), never against a half-applied schema.
     needs: [migrate]
-    if: ${{ !cancelled() && needs.migrate.result != 'failure' }}
+    # Only when started by hand (Actions → CI → Run workflow), owner's decision of 5 Dec 2026:
+    # on every push they loaded the free dev database until it stopped answering (four outages,
+    # each taking the live demo down). Lint, types, unit and SQL tests still run on every push.
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.migrate.result != 'failure' }}
     # Browser tests of every branch share one small cloud database; two runs at once made it time out
     # (sign-ups stuck, 500s, 30-minute limit hit). One run per screen size at a time, across branches.
     concurrency:
