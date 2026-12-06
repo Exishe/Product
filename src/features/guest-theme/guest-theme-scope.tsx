@@ -27,7 +27,7 @@ export function GuestThemeScope({
   brandColor?: string | null;
   /** restaurants.brand as api.public_menu returns it. */
   brand?: unknown;
-  /** One of the public demo cafés: black and white, or blue and white by choice. */
+  /** One of the public demo cafés: light (black on white) or dark, by the guest's choice. */
   demo?: boolean;
   children: ReactNode;
 }) {
@@ -55,7 +55,7 @@ export function GuestThemeScope({
       {demo && (
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem(${JSON.stringify(DEMO_PALETTE_KEY)})==="blue")document.currentScript.parentElement.setAttribute("data-demo-palette","blue")}catch(e){}`,
+            __html: `try{if(localStorage.getItem(${JSON.stringify(DEMO_PALETTE_KEY)})==="dark")document.currentScript.parentElement.setAttribute("data-demo-palette","dark")}catch(e){}`,
           }}
         />
       )}

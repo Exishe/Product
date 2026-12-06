@@ -255,7 +255,7 @@ export function DishRow({
               <Txt
                 value={item.description}
                 locale={locale}
-                className="text-muted mt-1 line-clamp-2 block text-body leading-[1.45] break-words"
+                className="text-muted mt-1 line-clamp-2 text-label leading-[1.4] break-words"
               />
             )
           )}

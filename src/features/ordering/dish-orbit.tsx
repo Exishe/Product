@@ -128,6 +128,18 @@ export function DishOrbit({
     };
   }, []);
 
+  // Every plate's photo is fetched and decoded up front: the hidden ones were
+  // lazy, so a plate swung in before its photo arrived (owner, 6 Dec: "the
+  // picture lags").
+  useEffect(() => {
+    for (const d of dishes) {
+      if (!d.image) continue;
+      const img = new Image();
+      img.src = dishPhotoUrl(d.image);
+      void img.decode?.().catch(() => undefined);
+    }
+  }, [dishes]);
+
   const drawArc = () => arcEl.current?.setAttribute("d", arcPath(arc.current.a0, arc.current.a1));
 
   // Moves the band's two angles to new ones over `ms`.
@@ -198,8 +210,8 @@ export function DishOrbit({
     // window, and the name, price, description and button change together in
     // one short fade, so the old and new text never draw over each other.
     const stacked = (root.current?.clientWidth ?? 960) < 768;
-    go(fromPlate, [{ transform: "rotate(0deg)" }, { transform: `rotate(${SWING * dir}deg)` }], 620, "cubic-bezier(0.5,0,0.9,0.5)");
-    go(toPlate, [{ transform: `rotate(${-SWING * dir}deg)`, opacity: 0.2 }, { transform: "rotate(0deg)", opacity: 1 }], 950, "cubic-bezier(0.15,0.8,0.2,1)", 300);
+    go(fromPlate, [{ transform: "rotate(0deg)" }, { transform: `rotate(${SWING * dir}deg)` }], 460, "cubic-bezier(0.5,0,0.9,0.5)");
+    go(toPlate, [{ transform: `rotate(${-SWING * dir}deg)`, opacity: 0.2 }, { transform: "rotate(0deg)", opacity: 1 }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 140);
     let swaps: number[];
     if (stacked) {
       const fade = (el: Element | null | undefined, out: boolean, delay = 0) =>
@@ -224,29 +236,29 @@ export function DishOrbit({
       // titles: the old ones wipe out, then the new ones wipe in
       const [o1, o2] = [fromHead?.querySelector("[data-t1]"), fromHead?.querySelector("[data-t2]")];
       const [i1, i2] = [toHead?.querySelector("[data-t1]"), toHead?.querySelector("[data-t2]")];
-      go(o1, [{ clipPath: SHOW }, { clipPath: HIDE_1 }], 420, "cubic-bezier(0.5,0,0.9,0.5)");
-      go(o2, [{ clipPath: SHOW }, { clipPath: HIDE_2 }], 420, "cubic-bezier(0.5,0,0.9,0.5)", 60);
-      go(i1, [{ clipPath: HIDE_1 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 550);
-      go(i2, [{ clipPath: HIDE_2 }, { clipPath: SHOW }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 620);
+      go(o1, [{ clipPath: SHOW }, { clipPath: HIDE_1 }], 260, "cubic-bezier(0.5,0,0.9,0.5)");
+      go(o2, [{ clipPath: SHOW }, { clipPath: HIDE_2 }], 260, "cubic-bezier(0.5,0,0.9,0.5)", 40);
+      go(i1, [{ clipPath: HIDE_1 }, { clipPath: SHOW }], 480, "cubic-bezier(0.15,0.8,0.2,1)", 300);
+      go(i2, [{ clipPath: HIDE_2 }, { clipPath: SHOW }], 480, "cubic-bezier(0.15,0.8,0.2,1)", 350);
       const swapAt = window.setTimeout(() => {
         set(heads.current, from, false);
         set(heads.current, to, true);
-      }, 500);
+      }, 300);
       // card: cross over, the new rows rise in turn
-      go(fromBody, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], 300, "ease-in", 50);
+      go(fromBody, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], 220, "ease-in", 30);
       const bodySwap = window.setTimeout(() => {
         set(bodies.current, from, false);
         set(bodies.current, to, true);
-      }, 380);
+      }, 260);
       if (toBody)
         Array.from(toBody.children).forEach((row, k) =>
-          go(row, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], 500, "ease-out", 400 + k * 60),
+          go(row, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], 380, "ease-out", 280 + k * 50),
         );
-      swaps = [swapAt, bodySwap, window.setTimeout(() => setActIndex(to), 500)];
+      swaps = [swapAt, bodySwap, window.setTimeout(() => setActIndex(to), 300)];
     }
     // the band stretches along the orbit, then settles into the next dish's span
-    tweenArc(SWEEP, 600);
-    const settle = window.setTimeout(() => tweenArc(rest, 850), 600);
+    tweenArc(SWEEP, 420);
+    const settle = window.setTimeout(() => tweenArc(rest, 600), 420);
     const done = window.setTimeout(() => {
       running.current.forEach((a) => a.cancel());
       running.current = [];
@@ -255,7 +267,7 @@ export function DishOrbit({
         set(heads.current, i, i === to);
         set(bodies.current, i, i === to);
       }
-    }, 1350);
+    }, 900);
     shown.current = to;
     return () => {
       [...swaps, settle, done].forEach(window.clearTimeout);
@@ -360,7 +372,7 @@ export function DishOrbit({
                 data-on={i === 0 ? "" : undefined}
                 aria-hidden={i !== index}
               >
-                <Plate src={d.image ? dishPhotoUrl(d.image) : null} size={300} className="aspect-square size-full" />
+                <Plate src={d.image ? dishPhotoUrl(d.image) : null} size={300} lazy={false} className="aspect-square size-full" />
               </div>
             ))}
           </div>

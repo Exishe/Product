@@ -3,14 +3,22 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { type CSSProperties, type ReactNode, type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { warmMotion } from "@/features/guest-theme/motion/motion";
 import motionStyles from "@/features/guest-theme/motion/motion.module.css";
 import { useReveal } from "@/features/guest-theme/motion/reveal";
 import { sparkFrom } from "@/features/guest-theme/motion/spark";
 import { waitState, type WaitRange } from "@/features/menu/guest-menu/hints";
 import { localized } from "@/features/menu/guest-menu/view-model";
-import guestStyles from "@/features/menu/guest-menu/guest.module.css";
 import { OrderEmpty } from "./order-empty";
 import {
   CheckIcon,
@@ -48,15 +56,24 @@ import {
 import type { Dishes } from "./cant-make";
 import { GamesCorner } from "@/features/games/games-corner";
 import { DOCK_SPACE, DOCK_SPACE_TALL, GuestDock, type DockItem } from "@/features/menu/guest-menu/guest-dock";
-import { Check, ChevronRight, ConciergeBell, Gamepad2, ReceiptText, RotateCcw, UtensilsCrossed } from "lucide-react";
-import { useCallWaiter } from "@/features/menu/guest-menu/call-waiter-state";
 import {
-  displayStatus,
-  isActive,
-  STEPS,
-  type DisplayStatus,
-  type OrderState,
-} from "./order-status";
+  BellRing,
+  Check,
+  CheckCheck,
+  ChefHat,
+  ChevronRight,
+  ClipboardCheck,
+  ConciergeBell,
+  Gamepad2,
+  ReceiptText,
+  RotateCcw,
+  Send,
+  UtensilsCrossed,
+} from "lucide-react";
+import { AnimatedCircularProgressBar } from "@/components/magicui/animated-circular-progress-bar";
+import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import { useCallWaiter } from "@/features/menu/guest-menu/call-waiter-state";
+import { displayStatus, isActive, type DisplayStatus, type OrderState } from "./order-status";
 
 // Only fetched when the kitchen could not make a dish (ADR-081).
 const CantMakeNote = dynamic(() => import("./cant-make").then((m) => m.CantMakeNote), { ssr: false });
@@ -154,79 +171,6 @@ async function load(db: Db, guestSessionId: string): Promise<Data | null> {
   };
 }
 
-// The progress bar (ADR-094 area pass, benchmark §2.3: Uber Eats): four
-// segments, 4 px tall and 4 px apart (received and accepted share the first),
-// under the 28 px headline that names the state. Done segments fill from the left one after
-// another (ms apart) on first view; the current one breathes while the
-// kitchen works. Under it the current step's note at 16 px.
-const BEAT = 450;
-const SEGMENTS = ["accepted", "cooking", "ready", "served"] as const;
-const SEGMENT_OF: Record<DisplayStatus, number> = {
-  received: 0,
-  accepted: 1,
-  cooking: 1,
-  ready: 2,
-  served: 3,
-  paid: 3,
-  rejected: 0,
-  cancelled: 0,
-};
-
-function Tracker({ order, status }: { order: Order; status: DisplayStatus }) {
-  const { t } = useGuestI18n();
-  const now = SEGMENT_OF[status];
-  const finished = status === "served" || status === "paid";
-  // After the first sequence, changes play without the wait.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), BEAT * (STEPS.length + 1));
-    return () => clearTimeout(timer);
-  }, []);
-  const note =
-    status === "received"
-      ? order.possible_duplicate_of
-        ? t("order.notes.duplicate")
-        : order.status === "placed"
-          ? t("order.notes.waiting")
-          : t("order.notes.received")
-      : t(`order.notes.${status}`);
-  return (
-    <div className="grid gap-3" data-testid="tracker">
-      <ol className="grid grid-cols-4 gap-1">
-        {SEGMENTS.map((step, i) => {
-          const done = i < now || finished;
-          const current = i === now && !finished;
-          const here = i === now;
-          const fillAt = { "--d": `${settled ? 0 : i * BEAT}ms` } as CSSProperties;
-          return (
-            <li key={step} className="min-w-0" aria-current={here ? "step" : undefined}>
-              <span aria-hidden="true" className="bg-line relative block h-1 overflow-hidden rounded-full">
-                <span
-                  className={guestStyles.segFill}
-                  data-on={done || current}
-                  data-now={current || undefined}
-                  style={fillAt}
-                />
-              </span>
-              <span
-                // The 28 px headline says the state (as Uber's bar does); the four
-                // labels would break mid-word in narrow columns, so they are for
-                // screen readers, with the current step marked.
-                className={`sr-only ${
-                  here ? "text-ink font-semibold" : done ? "text-ink" : "text-muted"
-                }`}
-              >
-                {t(`order.steps.${status === "received" && i === 0 ? "received" : step}`)}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="text-body leading-[1.45]">{note}</p>
-    </div>
-  );
-}
-
 // "Usually ready in 10–15 min" from the café's own rounds (ADR-060), and,
 // well past that, a calm "taking longer than usual" with the waiter as the
 // way out. Re-checked every 30 seconds; never a countdown.
@@ -303,6 +247,47 @@ function RecommendedCard({
   );
 }
 
+// The order's state at a glance (owner, 6 Dec 2026): Magic UI's animated ring
+// fills step by step (sent, accepted, cooking, ready, served) round the step's
+// icon, and breathes while the kitchen works; the headline beside it names the
+// state. It replaced the four bars and their sentence.
+const RING: Record<DisplayStatus, { value: number; Icon: typeof Send }> = {
+  received: { value: 15, Icon: Send },
+  accepted: { value: 35, Icon: ClipboardCheck },
+  cooking: { value: 60, Icon: ChefHat },
+  ready: { value: 85, Icon: BellRing },
+  served: { value: 100, Icon: CheckCheck },
+  paid: { value: 100, Icon: CheckCheck },
+  rejected: { value: 0, Icon: Send },
+  cancelled: { value: 0, Icon: Send },
+};
+
+function StatusRing({ status, mark }: { status: DisplayStatus; mark?: Ref<HTMLSpanElement> }) {
+  const { value, Icon } = RING[status];
+  const done = status === "ready" || status === "served" || status === "paid";
+  const working = waiting.has(status);
+  return (
+    <span
+      ref={status === "ready" ? mark : undefined}
+      data-testid={status === "ready" ? "ready-banner" : "tracker"}
+      className={`relative grid flex-none place-items-center rounded-full ${working ? "motion-safe:animate-status-pulse" : ""} ${status === "ready" ? motionStyles.banner : ""}`}
+      style={{ "--pulse": "color-mix(in srgb, var(--guest-accent) 22%, transparent)" } as CSSProperties}
+      aria-hidden="true"
+    >
+      <AnimatedCircularProgressBar
+        value={value}
+        gaugePrimaryColor={done ? "var(--color-success)" : "var(--guest-accent)"}
+        gaugeSecondaryColor="var(--guest-chip)"
+        className="size-[68px] md:size-20"
+      >
+        <span className={done ? "text-success" : "text-ink"}>
+          <Icon size={24} strokeWidth={2.2} />
+        </span>
+      </AnimatedCircularProgressBar>
+    </span>
+  );
+}
+
 function OrderCard({
   order,
   latest,
@@ -349,41 +334,40 @@ function OrderCard({
       </div>
     ) : latest ? (
       <>
-        <Tracker order={order} status={status} />
+        {/* Only the notes the guest must act on or wait for: a possible
+            repeat waits for the waiter, an order not yet taken waits too. */}
+        {status === "received" && (order.possible_duplicate_of || order.status === "placed") && (
+          <p className="text-body leading-[1.45]">
+            {order.possible_duplicate_of ? t("order.notes.duplicate") : t("order.notes.waiting")}
+          </p>
+        )}
         {wait && waiting.has(status) && <WaitLine wait={wait} placedAt={order.placed_at} />}
       </>
     ) : null;
   if (part === "status")
     return (
-      // One status block on the page's edge (ADR-094 area pass): the state at
-      // 28 px, when it was sent, the progress bar and the wait. No box.
-      <section aria-label={t("order.title", { number: order.number })} data-status={status} className="grid gap-1">
-        {status !== "rejected" && status !== "cancelled" && (
-          <div className="flex items-center gap-3">
-            {status === "ready" && (
-              // Decoration: the headline beside it says it. No filled box: the
-              // check alone slides in, the spark bursts from it.
-              <span
-                ref={readyMark}
-                aria-hidden="true"
-                data-testid="ready-banner"
-                className={`bg-accent text-on-accent grid size-9 flex-none place-items-center rounded-full ${motionStyles.banner}`}
-              >
-                <Check size={20} strokeWidth={3} aria-hidden />
-              </span>
-            )}
+      // The ring, the state in the display face, the order's number and time,
+      // then the wait. No box (ADR-094 area pass).
+      <section
+        aria-label={t("order.title", { number: order.number })}
+        data-status={status}
+        className="grid gap-3"
+      >
+        <div className="flex items-center gap-4">
+          {status !== "rejected" && status !== "cancelled" && <StatusRing status={status} mark={readyMark} />}
+          <div className="grid min-w-0 gap-0.5">
             <h2 className="display-face text-large leading-[1.15] font-semibold" data-testid="order-phase">
               {t(`order.steps.${status}`)}
             </h2>
+            <p className="text-muted text-label">
+              {t("order.title", { number: order.number })} ·{" "}
+              <span className="whitespace-nowrap">
+                {t("order.placedAt", { time: formatTime(new Date(order.placed_at)) })}
+              </span>
+            </p>
           </div>
-        )}
-        <p className="text-muted text-label">
-          {t("order.title", { number: order.number })} ·{" "}
-          <span className="whitespace-nowrap">
-            {t("order.placedAt", { time: formatTime(new Date(order.placed_at)) })}
-          </span>
-        </p>
-        <div className="mt-3 grid gap-3">{statusBlock}</div>
+        </div>
+        {statusBlock}
       </section>
     );
   return (
@@ -436,21 +420,21 @@ function OrderCard({
                 {" × "}
                 {name ? <Txt value={name} locale={locale as Locale} /> : null}
               </span>
-              <span className="num text-right text-body font-semibold whitespace-nowrap">
+              <span className="num text-body text-right font-semibold whitespace-nowrap">
                 {left > 0 ? formatAmd(l.line_total, locale as Locale) : t("order.lineCancelled")}
               </span>
               {l.item_id && details?.[l.item_id] && (
-                <span className="text-soft col-start-1 text-label break-words" data-testid="line-detail">
+                <span className="text-soft text-label col-start-1 break-words" data-testid="line-detail">
                   {details[l.item_id]}
                 </span>
               )}
               {substituteOf(l.substitution, locale) && (
-                <span className="text-muted col-start-1 text-body font-semibold" data-testid="line-sub">
+                <span className="text-muted text-body col-start-1 font-semibold" data-testid="line-sub">
                   {t("menu.withSub", { to: substituteOf(l.substitution, locale) ?? "" })}
                 </span>
               )}
               {mods.length > 0 && (
-                <span className="text-muted col-start-1 text-label">
+                <span className="text-muted text-label col-start-1">
                   {mods.map((m, i) => (
                     <span key={i}>
                       {i > 0 ? ", " : null}
@@ -459,7 +443,7 @@ function OrderCard({
                   ))}
                 </span>
               )}
-              {l.note && <span className="text-muted col-start-1 text-label break-words">{l.note}</span>}
+              {l.note && <span className="text-muted text-label col-start-1 break-words">{l.note}</span>}
               {l.cant_make_at && cantMake?.db && (
                 <CantMakeNote
                   db={cantMake.db}
@@ -473,7 +457,7 @@ function OrderCard({
         })}
       </ul>
       {!oneLine && (
-        <div className="flex items-baseline justify-between py-4 text-name font-semibold">
+        <div className="text-name flex items-baseline justify-between py-4 font-semibold">
           <span>{t("order.total")}</span>
           <span className="num">{formatAmd(voided ? 0 : order.total, locale as Locale)}</span>
         </div>
@@ -483,7 +467,7 @@ function OrderCard({
           <button
             type="button"
             onClick={() => onRepeat(order)}
-            className="rounded-pill text-ink hover:bg-chip inline-flex min-h-11 items-center gap-2 border [border-color:var(--guest-line-strong)] px-4 text-label font-semibold"
+            className="rounded-pill text-ink hover:bg-chip text-label inline-flex min-h-11 items-center gap-2 border [border-color:var(--guest-line-strong)] px-4 font-semibold"
           >
             <RotateCcw size={16} aria-hidden />
             {t("order.sameAgain")}
@@ -774,10 +758,7 @@ export function OrderStatusView({
         : []),
     ];
     return (
-      <main
-        data-order-empty=""
-        className={`mx-auto w-full ${ORDER_BAR} flex-1 px-4 md:px-8 ${DOCK_SPACE}`}
-      >
+      <main data-order-empty="" className={`mx-auto w-full ${ORDER_BAR} flex-1 px-4 md:px-8 ${DOCK_SPACE}`}>
         <OrderEmpty
           title={t("order.empty")}
           sentence={t("order.emptyHint")}
@@ -804,6 +785,8 @@ export function OrderStatusView({
   // The page's secondary buttons: the page colour inside a 3:1 outline, 48 px, never wrapping.
   const secondary =
     "min-h-12 rounded-pill border border-[var(--guest-line-strong)] bg-page px-4 text-body font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 aria-pressed:bg-chip";
+  // The two request buttons: 52 px, white text 5.5:1 or better on their colour.
+  const shimmer = "min-h-[52px] w-full px-4 text-body font-semibold disabled:opacity-60";
   // Back to the menu with an earlier round in the cart (this table's cart).
   const repeat = (order: Order) => {
     const newId = () =>
@@ -862,7 +845,7 @@ export function OrderStatusView({
       className={
         notes.length === 0
           ? "empty:hidden"
-          : "text-ink pointer-events-auto grid gap-2 py-1 lg:bg-page lg:shadow-float lg:rounded-feature lg:px-4 lg:py-3"
+          : "text-ink lg:bg-page lg:shadow-float lg:rounded-feature pointer-events-auto grid gap-2 py-1 lg:px-4 lg:py-3"
       }
     >
       {notes.map((n) => (
@@ -975,7 +958,9 @@ export function OrderStatusView({
               cantMake={cantMake}
             />
           )}
-          {channel === "down" && <p className="text-muted -mt-2 mb-3 text-label">{t("order.reconnecting")}</p>}
+          {channel === "down" && (
+            <p className="text-muted text-label -mt-2 mb-3">{t("order.reconnecting")}</p>
+          )}
           <p className="sr-only" role="status" aria-live="polite">
             {latestStatus
               ? t(
@@ -994,26 +979,47 @@ export function OrderStatusView({
                 <NotifyReady db={db} guestSessionId={guestSessionId} vapidPublicKey={vapidPublicKey} />
               )}
               <div className="grid gap-2 min-[420px]:grid-cols-2 min-[420px]:gap-3">
-                <button
+                {/* Magic UI's Shimmer Button (src/components/magicui), one colour
+                    each (owner, 6 Dec): green calls the waiter, indigo asks
+                    for the bill; a check shows the request is on its way. */}
+                <ShimmerButton
                   type="button"
-                  className={secondary}
+                  background="#047857"
+                  shimmerDuration="3.5s"
+                  className={shimmer}
                   aria-pressed={open.has("call_waiter")}
                   disabled={asking !== null}
                   onClick={() => void ask("call_waiter")}
                 >
-                  {t("order.callWaiter")}
-                </button>
-                <button
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {open.has("call_waiter") ? (
+                      <Check size={18} strokeWidth={3} aria-hidden />
+                    ) : (
+                      <ConciergeBell size={18} aria-hidden />
+                    )}
+                    {t("order.callWaiter")}
+                  </span>
+                </ShimmerButton>
+                <ShimmerButton
                   type="button"
-                  className={secondary}
+                  background="#4338ca"
+                  shimmerDuration="4s"
+                  className={shimmer}
                   aria-pressed={open.has("bring_bill")}
                   disabled={asking !== null}
                   aria-expanded={choosing}
                   ref={billButton}
                   onClick={() => setChoosing((x) => !x)}
                 >
-                  {t("order.askBill")}
-                </button>
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {open.has("bring_bill") ? (
+                      <Check size={18} strokeWidth={3} aria-hidden />
+                    ) : (
+                      <ReceiptText size={18} aria-hidden />
+                    )}
+                    {t("order.askBill")}
+                  </span>
+                </ShimmerButton>
               </div>
               {choosing && (
                 <div
@@ -1097,25 +1103,39 @@ export function OrderStatusView({
           )}
 
           {earlier.length > 0 && (
-            <section className="mt-8 grid gap-4" aria-labelledby="earlier-orders">
-              <h2 id="earlier-orders" className={SECTION_TITLE}>
-                {t("order.earlier")}
-              </h2>
-              {earlier.map((o) => (
-                <OrderCard
-                  key={o.id}
-                  order={o}
-                  latest={false}
-                  details={details}
-                  onRepeat={closed ? undefined : repeat}
-                  cantMake={cantMake}
-                />
-              ))}
-              <div className="border-line flex items-baseline justify-between border-t pt-4 text-name font-semibold">
-                <span>{t("order.allRounds")}</span>
-                <span className="num">{formatAmd(grand, locale as Locale)}</span>
+            // Folded by default (owner, 6 Dec: less on the page): one row with
+            // the count and the table's total; it opens in place.
+            <details className="group mt-6" data-testid="earlier-orders">
+              <summary className="border-line flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 border-t pt-3 [&::-webkit-details-marker]:hidden">
+                <span id="earlier-orders" className={SECTION_TITLE}>
+                  {t("order.earlier")} <span className="bg-chip text-muted num rounded-pill ms-1 px-2 align-middle text-label">{earlier.length}</span>
+                </span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <span className="num">{formatAmd(grand, locale as Locale)}</span>
+                  <ChevronRight
+                    size={18}
+                    aria-hidden
+                    className="transition-transform duration-200 group-open:rotate-90"
+                  />
+                </span>
+              </summary>
+              <div className="mt-3 grid gap-4">
+                {earlier.map((o) => (
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    latest={false}
+                    details={details}
+                    onRepeat={closed ? undefined : repeat}
+                    cantMake={cantMake}
+                  />
+                ))}
+                <div className="border-line text-name flex items-baseline justify-between border-t pt-4 font-semibold">
+                  <span>{t("order.allRounds")}</span>
+                  <span className="num">{formatAmd(grand, locale as Locale)}</span>
+                </div>
               </div>
-            </section>
+            </details>
           )}
         </div>
         <aside

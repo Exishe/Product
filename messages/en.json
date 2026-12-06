@@ -1195,9 +1195,9 @@
   },
   "guest": {
     "palette": {
-      "label": "Colours",
-      "mono": "Black and white",
-      "blue": "Blue and white"
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark"
     },
     "language": {
       "label": "Language",

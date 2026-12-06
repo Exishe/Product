@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import type { PricedLine } from "@/features/ordering/cart";
 import { MAX_QUANTITY } from "@/features/ordering/cart";
 import { useGuestI18n } from "@/features/ordering/guest-i18n-context";
@@ -120,6 +121,20 @@ export function LineRow({
             onDecrease={() => onQuantity(line.id, line.quantity - 1)}
             onIncrease={() => onQuantity(line.id, line.quantity + 1)}
           />
+        ) : null}
+        {/* Take the dish out in one tap, whatever the quantity (owner, 6 Dec). */}
+        {available ? (
+          <button
+            type="button"
+            disabled={locked}
+            aria-label={t("cart.remove", { name })}
+            title={t("cart.remove", { name })}
+            data-remove-line=""
+            onClick={() => onQuantity(line.id, 0)}
+            className="text-muted hover:text-alert hover:bg-chip ms-auto grid size-11 flex-none place-items-center rounded-full transition-colors disabled:opacity-40"
+          >
+            <Trash2 size={19} aria-hidden />
+          </button>
         ) : (
           <button
             type="button"

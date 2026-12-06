@@ -4,6 +4,41 @@
 /* Design tokens, direction A "Tarragon and apricot" (docs/03-design/design-direction.md).
    Copied from design/tokens.css. Fonts come from next/font variables set in the layout. */
 @theme {
+  /* Magic UI's Shimmer Button (src/components/magicui, MIT). */
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  /* The order page's status ring breathes while the kitchen works. */
+  --animate-status-pulse: status-pulse 2.2s ease-out infinite;
+  @keyframes shimmer-slide {
+    to {
+      transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes spin-around {
+    0% {
+      transform: translateZ(0) rotate(0);
+    }
+    15%,
+    35% {
+      transform: translateZ(0) rotate(90deg);
+    }
+    65%,
+    85% {
+      transform: translateZ(0) rotate(270deg);
+    }
+    100% {
+      transform: translateZ(0) rotate(360deg);
+    }
+  }
+  @keyframes status-pulse {
+    0% {
+      box-shadow: 0 0 0 0 var(--pulse, rgb(0 0 0 / 0.25));
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
   --color-matsoni: #eceef1; /* the page outside the guest presets: ADR-056 grey */
   --color-white: #ffffff;
   --color-ink: #1b1d21;
@@ -1045,11 +1080,12 @@ body:has(.guest-lux[data-guest-theme="soft"] [data-order-page]) {
   }
 }
 
-/* The demo cafés (owner, Nov 2026): black and white, with a switch at the top
-   of the menu to blue and white (demo-palette.tsx). The guest pages set
-   data-demo on the café's .guest-lux for the demo slugs only; the switch sets
-   data-demo-palette="blue". Contrast: ink 18.9:1 on white, muted 7.5:1; the
-   blue #1d4ed8 has white text at 6.7:1 and is 6.7:1 as text on white. */
+/* The demo cafés (owner, Nov 2026): black on white, with a light/dark switch
+   at the top of the menu (demo-palette.tsx; owner, 6 Dec 2026, in place of the
+   blue swatch). The guest pages set data-demo on the café's .guest-lux for the
+   demo slugs only; the switch sets data-demo-palette="dark". Contrast, light:
+   ink 18.9:1 on white, muted 7.5:1. Dark: ink #f2f4f7 15.9:1 on #0f1115,
+   muted #a3abb9 8.0:1; buttons are light on dark (#0f1115 on #f2f4f7). */
 .guest-lux[data-demo][data-guest-theme] {
   --guest-page: #ffffff !important;
   --guest-surface: #ffffff !important;
@@ -1080,36 +1116,42 @@ body:has(.guest-lux[data-guest-theme="soft"] [data-order-page]) {
   --guest-on-add: #ffffff !important;
   --brand-tool-ink: #111111 !important;
 }
-.guest-lux[data-demo][data-guest-theme][data-demo-palette="blue"] {
-  --guest-page: #f6f8fc !important;
-  --guest-surface: #f6f8fc !important;
-  --guest-band: #f6f8fc;
-  --guest-chip: #e8eef8 !important;
-  --guest-plate: #dbe4f1 !important;
-  --guest-ink: #0f1b2d !important;
-  --guest-muted: #485870 !important;
-  --guest-soft: #4f5f77 !important;
-  --guest-line: #e0e7f1 !important;
-  --guest-line-strong: #7a8aa3 !important; /* control outlines: 3.3:1 */
-  --guest-card-border: transparent !important;
-  --guest-accent: #1d4ed8 !important;
-  --guest-accent-text: #1d4ed8 !important;
-  --guest-title: #0f1b2d !important;
-  --guest-tab: #1d4ed8 !important;
-  --guest-tab-border: #e0e7f1 !important;
-  --guest-badge: #1d4ed8 !important;
-  --guest-glow: #1d4ed8 !important;
-  --guest-flourish: #1d4ed8 !important;
-  --guest-dock-ink: #0f1b2d !important;
-  --guest-dock-muted: #4f5f77 !important;
-  --guest-add: #1d4ed8 !important;
-  --brand-tool-ink: #0f1b2d !important;
+.guest-lux[data-demo][data-guest-theme][data-demo-palette="dark"] {
+  color-scheme: dark;
+  --guest-page: #0f1115 !important;
+  --guest-surface: #171a21 !important;
+  --guest-band: #0f1115;
+  --guest-chip: #232833 !important;
+  --guest-plate: #2a303c !important;
+  --guest-ink: #f2f4f7 !important;
+  --guest-muted: #a3abb9 !important;
+  --guest-soft: #9aa3b2 !important;
+  --guest-line: #262b35 !important;
+  --guest-line-strong: #6b7484 !important; /* control outlines: 3.6:1 on the page */
+  --guest-card-border: #262b35 !important;
+  --guest-accent: #f2f4f7 !important;
+  --guest-on-accent: #0f1115 !important;
+  --guest-accent-text: #f2f4f7 !important;
+  --guest-title: #f2f4f7 !important;
+  --guest-tab: #f2f4f7 !important;
+  --guest-on-tab: #0f1115 !important;
+  --guest-tab-border: #262b35 !important;
+  --guest-badge: #f2f4f7 !important;
+  --guest-on-badge: #0f1115 !important;
+  --guest-glow: #f2f4f7 !important;
+  --guest-flourish: #f2f4f7 !important;
+  --guest-dock: #171a21 !important;
+  --guest-dock-ink: #f2f4f7 !important;
+  --guest-dock-muted: #a3abb9 !important;
+  --guest-add: #f2f4f7 !important;
+  --guest-on-add: #0f1115 !important;
+  --brand-tool-ink: #f2f4f7 !important;
 }
 body:has(.guest-lux[data-demo]:not([data-guest-preview])):has(.guest-lux[data-demo]) {
   background: #ffffff !important;
 }
-body:has(.guest-lux[data-demo][data-demo-palette="blue"]):has(.guest-lux[data-demo]) {
-  background: #f6f8fc !important;
+body:has(.guest-lux[data-demo][data-demo-palette="dark"]):has(.guest-lux[data-demo]) {
+  background: #0f1115 !important;
 }
 .guest-lux[data-demo] [data-order-page],
 .guest-lux[data-demo]:has([data-order-page]) {

@@ -106,7 +106,7 @@ export function NotifyReady({
       {state === "off" && (
         <button
           type="button"
-          className="border-line-strong min-h-[52px] rounded-full border bg-white px-4 font-semibold disabled:opacity-60"
+          className="border-line-strong bg-surface min-h-12 rounded-full border px-4 font-semibold disabled:opacity-60"
           disabled={busy}
           onClick={() => void turnOn()}
         >
@@ -128,11 +128,9 @@ export function NotifyReady({
           </button>
         </>
       )}
-      {notes[state] && (
-        <p className="text-muted m-0 text-body" role="status">
-          {notes[state]}
-        </p>
-      )}
+      {/* The page stays short (owner, 6 Dec): when notifications can't be
+          turned on, the reason is not spelled out; the status shows here. */}
+      {notes[state] && <span className="sr-only">{notes[state]}</span>}
       {error && (
         <p className="text-pomegranate m-0 text-body" role="alert">
           {t("order.notifyError")}

@@ -147,11 +147,15 @@
 }
 
 .desc {
-  min-height: 48px;
+  display: -webkit-box;
+  min-height: 0;
   margin: 8px 0 0;
+  overflow: hidden;
   color: var(--guest-muted);
   font-size: 15px;
   line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* The heading's row: the section's title, and in the stacked layout the
