@@ -127,8 +127,8 @@ export function LineRow({
           <button
             type="button"
             disabled={locked}
-            aria-label={t("cart.remove", { name })}
-            title={t("cart.remove", { name })}
+            aria-label={t("cart.removeLine", { name })}
+            title={t("cart.removeLine", { name })}
             data-remove-line=""
             onClick={() => onQuantity(line.id, 0)}
             className="text-muted hover:text-alert hover:bg-chip ms-auto grid size-11 flex-none place-items-center rounded-full transition-colors disabled:opacity-40"

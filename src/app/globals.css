@@ -1116,7 +1116,9 @@ body:has(.guest-lux[data-guest-theme="soft"] [data-order-page]) {
   --guest-on-add: #ffffff !important;
   --brand-tool-ink: #111111 !important;
 }
-.guest-lux[data-demo][data-guest-theme][data-demo-palette="dark"] {
+/* Dark for every café (owner, 7 Dec), over its own colours, except a theme
+   that is already dark ("wine"), which shows no switch. */
+.guest-lux[data-guest-theme]:not([data-guest-theme="wine"])[data-demo-palette="dark"] {
   color-scheme: dark;
   --guest-page: #0f1115 !important;
   --guest-surface: #171a21 !important;
@@ -1150,7 +1152,7 @@ body:has(.guest-lux[data-guest-theme="soft"] [data-order-page]) {
 body:has(.guest-lux[data-demo]:not([data-guest-preview])):has(.guest-lux[data-demo]) {
   background: #ffffff !important;
 }
-body:has(.guest-lux[data-demo][data-demo-palette="dark"]):has(.guest-lux[data-demo]) {
+body:has(.guest-lux[data-guest-theme][data-demo-palette="dark"]) {
   background: #0f1115 !important;
 }
 .guest-lux[data-demo] [data-order-page],
@@ -1161,14 +1163,14 @@ body:has(.guest-lux[data-demo][data-demo-palette="dark"]):has(.guest-lux[data-de
 .demo-palette {
   display: none !important;
 }
-.guest-lux[data-demo] .demo-palette {
+.guest-lux[data-guest-theme]:not([data-guest-theme="wine"]) .demo-palette {
   display: flex !important;
 }
 /* The guest bar's meta row (guest-header.tsx GuestBar): outside the demo cafés
    a row that holds only the hidden colour switch takes no room. The café's own
    scope (the one with a theme) decides: the guest layout's outer .guest-lux
    never carries data-demo, so it must not hide the demo's switch. */
-.guest-lux[data-guest-theme]:not([data-demo]) .guest-meta:not(:has(> :not(.demo-palette, :empty))) {
+.guest-lux[data-guest-theme="wine"] .guest-meta:not(:has(> :not(.demo-palette, :empty))) {
   display: none;
 }
 /* The status page with no order yet: its own button leads to the menu, so the

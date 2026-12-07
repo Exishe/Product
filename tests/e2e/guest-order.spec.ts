@@ -94,10 +94,11 @@ test.describe("ordering at a fresh café", () => {
     await expect(page).toHaveURL(/\/order\?t=/, { timeout: ORDER_SENT_MS });
 
     const order = page.getByTestId("order").first();
-    await expect(order.getByRole("heading", { level: 2 })).toHaveText(/^Պատվեր \d+$/);
+    await expect(order.getByRole("heading", { level: 2 })).toHaveText("Ձեր պատվերը");
     await expect(order).toHaveAttribute("data-status", "accepted");
-    // The progress notes sit in the status card beside the order lines.
-    await expect(page.getByTestId("tracker").getByText("Պատվերն ընդունված է, շուտով կսկսեն պատրաստել։")).toBeVisible();
+    // The status header: the progress ring and the state in words (ADR-105).
+    await expect(page.getByTestId("tracker")).toBeVisible();
+    await expect(page.getByTestId("order-phase")).toHaveText("Ընդունվել է");
     await expect(page.getByRole("button", { name: "Կանչել մատուցողին" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Խնդրել հաշիվը" })).toBeVisible();
 
@@ -120,7 +121,8 @@ test.describe("ordering at a fresh café", () => {
       await expect(order).toHaveAttribute("data-status", label, { timeout: 2_000 });
       console.log(`${info.project.name}: ${label} shown ${Date.now() - changed} ms after the kitchen's change`);
     }
-    await expect(page.getByTestId("tracker").getByText("Մատուցողը բերում է ձեր պատվերը։")).toBeVisible();
+    await expect(page.getByTestId("order-phase")).toHaveText("Պատրաստ է");
+    await expect(page.getByTestId("ready-banner")).toBeVisible();
 
     // The cart is empty again; "order more" goes back to the menu at the same table.
     // The header's link (the recommended dishes below have one with the same words).
@@ -209,7 +211,7 @@ test("two phones at one table ordering the same dishes: the second waits for the
     const order = page.getByTestId("order").first();
     await expect(order).toHaveAttribute("data-status", /accepted|received/);
     statuses.push((await order.getAttribute("data-status")) ?? "");
-    if (phone === 1) await expect(page.getByTestId("tracker").getByText("Someone at your table already ordered the same dishes. Your waiter will confirm.")).toBeVisible();
+    if (phone === 1) await expect(page.getByText("Someone at your table already ordered the same dishes. Your waiter will confirm.")).toBeVisible();
     await context.close();
   }
   expect(statuses).toEqual(["accepted", "received"]);

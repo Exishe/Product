@@ -34,7 +34,8 @@ test.describe("guest menu at the demo café", () => {
 
     await search.fill("պիցցա");
     await expect(page.getByText("Այդպիսի ուտեստ չգտանք", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Մաքրել որոնումը" })).toBeVisible();
+    // The bar's clear button and the empty result's own one both say it.
+    await expect(page.getByTestId("menuband").getByRole("button", { name: "Մաքրել որոնումը" })).toBeVisible();
     await search.fill("");
     await expect(page.getByTestId("dish")).toHaveCount(41);
     await noHorizontalScroll(page);
@@ -219,9 +220,10 @@ test.describe("guest menu edge cases at a fresh café", () => {
 
   test("without a valid table the menu still shows, without ordering, and says why", async ({ page }) => {
     await page.goto(`/hy/m/${cafe.slug}/main`);
-    // The menu reads as usual (the owner dropped the "scan the QR" notice); nothing can be added.
+    // The menu reads as usual; the add buttons show but are disabled, with the
+    // "scan the table's QR" note, so nothing can be added.
     await expect(page.getByTestId("dish").first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Ավելացնել՝/ })).toHaveCount(0);
+    await expectAllDisabled(page.getByRole("button", { name: /^Ավելացնել՝/ }));
     await expect(page.getByTestId("table-chip")).toHaveCount(0);
 
     // A valid sticker of another café is not a table here.
@@ -229,7 +231,7 @@ test.describe("guest menu edge cases at a fresh café", () => {
     if (other) {
       await page.goto(`/hy/m/${cafe.slug}/main?t=${other.token}`);
       await expect(page.getByText("Այս QR կոդն այլևս չի գործում։ Խնդրեք մատուցողին օգնել։")).toBeVisible();
-      await expect(page.getByRole("button", { name: /^Ավելացնել՝/ })).toHaveCount(0);
+      await expectAllDisabled(page.getByRole("button", { name: /^Ավելացնել՝/ }));
       await expect(page.getByTestId("table-chip")).toHaveCount(0);
     }
   });
@@ -242,7 +244,7 @@ test.describe("guest menu when the café switches ordering off", () => {
     const url = `/ru/m/${cafe.slug}/main?t=${cafe.tables["2"]!.token}`;
     await page.goto(url);
     await dish(page, "Толма").getByRole("button", { name: "Добавить: Толма" }).click();
-    await expect(page.getByRole("button", { name: /Посмотреть заказ/ })).toContainText("1 блюдо");
+    await expect(page.getByRole("button", { name: /Посмотреть заказ/ })).toContainText("1 позиция");
 
     const off = await cafe.owner.from("locations").update({ qr_ordering_enabled: false }).eq("id", cafe.locationId).select("id");
     expect(off.error).toBeNull();
@@ -288,3 +290,8 @@ test("the guest menu downloads little JavaScript of its own", async ({ page, bro
   expect(kb(own)).toBeLessThan(25);
   expect(kb(later)).toBeLessThan(10);
 });
+
+/** Nothing can be added: no matching button, or every one is disabled (aria-disabled). */
+async function expectAllDisabled(buttons: import("@playwright/test").Locator) {
+  for (const b of await buttons.all()) await expect(b).toHaveAttribute("aria-disabled", "true");
+}

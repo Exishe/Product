@@ -1309,6 +1309,7 @@
       "offline": "No connection. Your order is saved, and we'll send it when the connection is back.",
       "soldOut": "A dish in your order has sold out today. Remove it and send again.",
       "remove": "Remove {name}",
+      "removeLine": "Take out of the order: {name}",
       "decrease": "Decrease {name}",
       "increase": "Increase {name}",
       "rateLimited": "Too many orders in a short time. Please call your waiter.",
