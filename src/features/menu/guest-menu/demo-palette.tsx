@@ -11,15 +11,15 @@ type Scheme = "light" | "dark";
 // and blue swatches). A sun and a moon at the top of the menu; the current one
 // is filled. The choice is kept on this phone and set on the café's
 // .guest-lux before the first paint (guest-theme-scope.tsx), so the menu, the
-// cart, the dish sheet and the order page all follow it. Hidden outside the
-// demo cafés (globals.css).
+// cart, the dish sheet and the order page all follow it. Every café has it
+// (owner, 7 Dec) except a theme that is already dark (globals.css).
 export function DemoPalette() {
   const { t } = useGuestI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [scheme, setScheme] = useState<Scheme>("light");
 
   useEffect(() => {
-    const root = ref.current?.closest(".guest-lux[data-demo]");
+    const root = ref.current?.closest(".guest-lux[data-guest-theme]");
     let saved: string | null = null;
     try {
       saved = window.localStorage.getItem(DEMO_PALETTE_KEY);
@@ -31,7 +31,7 @@ export function DemoPalette() {
 
   const pick = (next: Scheme) => {
     setScheme(next);
-    const root = ref.current?.closest(".guest-lux[data-demo]");
+    const root = ref.current?.closest(".guest-lux[data-guest-theme]");
     if (next === "dark") root?.setAttribute("data-demo-palette", "dark");
     else root?.removeAttribute("data-demo-palette");
     try {

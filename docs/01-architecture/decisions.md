@@ -1320,3 +1320,9 @@ ADR-style records, short on purpose. All are Proposed until Gate 1. Each one nam
   - Dish descriptions: two lines at most in menu rows (a `block` class had cancelled the clamp), laptop cards (was four) and the carousel.
   - Each cart line has a remove (trash) button beside «− n +».
 - Not done: carrying a cart from the table-less demo menu to a table; that menu does not allow adding, so nothing to carry. The owner's report of a lost cart could not be reproduced (a reload keeps it) and waits for exact steps.
+
+## ADR-106: Order-page suggestions from the suggestion engine; light/dark for every café
+
+- Context (7 Dec): the owner asked for the most accurate way to suggest dishes after an order (AI or otherwise), and for the light/dark switch everywhere.
+- Decision: no AI. The order page asks api.public_suggestions (ADR-077: the café's own pairs, its dish-type rules, dishes its guests really order together, open sections and stop list respected) for up to four ordered dishes, round-robin, and shows those first; then the learned pairs (ADR-060), then dishes with a photo. Every dish at the demo café and Blanca has a type, and both have owner pairs. A language model would guess from names; these come from the café's own data, cost nothing and need no network beyond the database.
+- The light/dark switch shows at every café except a theme that is already dark ("wine"); the dark tokens override the café's own colours (its logo stays). One choice per phone (`pativ-demo-palette` in localStorage), set before first paint.

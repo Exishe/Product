@@ -32,6 +32,7 @@ import {
   Txt,
 } from "@/features/menu/guest-menu/ui";
 import { DishOrbit, type OrbitDish } from "./dish-orbit";
+import { fetchSuggestions } from "@/features/menu/guest-menu/suggestions-logic";
 import type { Locale } from "@/i18n/routing";
 import { formatTime } from "@/lib/format/date";
 import { formatAmd } from "@/lib/format/money";
@@ -202,28 +203,50 @@ function Rise({ children }: { children: ReactNode }) {
   );
 }
 
-// «Recommended for you» under the order: the dishes the café's own rounds pair
-// with what this table ordered (ADR-060), then the menu's best-looking dishes,
-// turning on an orbit so the page is never an empty block.
+// «Recommended for you» under the order, most fitting first (owner, 7 Dec: the
+// most accurate way, not AI): for each dish this table ordered, the same
+// suggestions the menu gives after «Add» (api.public_suggestions: the café's
+// own pairs, its type rules such as main → side or drink, and what its guests
+// really order together, ADR-077), then the learned pairs (ADR-060), then the
+// menu's best-looking dishes, turning on an orbit so the page is never empty.
+const MAX_ASKED = 4;
+
 function RecommendedCard({
   dishes,
   menuHref,
   ordered,
   pairs,
+  locationId,
   onAdd,
 }: {
   dishes: OrbitDish[];
   menuHref: string;
   ordered: string[];
   pairs: Record<string, string[]>;
+  locationId: string | null;
   onAdd?: (itemId: string) => void;
 }) {
   const { t } = useGuestI18n();
+  const [fitting, setFitting] = useState<string[]>([]);
+  const askedFor = [...new Set(ordered)].slice(-MAX_ASKED).join(",");
+  useEffect(() => {
+    if (!locationId || !askedFor) return;
+    const ids = askedFor.split(",");
+    const stop = new AbortController();
+    void Promise.all(ids.map((id) => fetchSuggestions(locationId, id, ids, stop.signal))).then((lists) => {
+      if (stop.signal.aborted) return;
+      // Round-robin, so every ordered dish gets its best match near the front.
+      const out: string[] = [];
+      for (let k = 0; k < 3; k++) for (const list of lists) if (list?.[k]) out.push(list[k]!.itemId);
+      setFitting(out);
+    });
+    return () => stop.abort();
+  }, [locationId, askedFor]);
   const byId = new Map(dishes.map((d) => [d.id, d]));
   const skip = new Set(ordered);
-  const first = ordered
-    .flatMap((id) => pairs[id] ?? [])
-    .flatMap((id) => (byId.get(id) ? [byId.get(id)!] : []));
+  const first = [...fitting, ...ordered.flatMap((id) => pairs[id] ?? [])].flatMap((id) =>
+    byId.get(id) ? [byId.get(id)!] : [],
+  );
   const all = [
     ...new Map([...first, ...dishes].filter((d) => !skip.has(d.id)).map((d) => [d.id, d])).values(),
   ];
@@ -1161,6 +1184,7 @@ export function OrderStatusView({
             menuHref={menuHref}
             onAdd={closed || !latest ? undefined : (itemId) => addDish(latest, itemId)}
             pairs={pairs}
+            locationId={latest?.location_id ?? null}
             ordered={orders.flatMap((o) => o.order_items.flatMap((l) => (l.item_id ? [l.item_id] : [])))}
           />
         </Rise>

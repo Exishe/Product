@@ -10,7 +10,7 @@ import { DEMO_PALETTE_KEY } from "./demo";
 export function DemoPaletteSync() {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const root = ref.current?.closest(".guest-lux[data-demo]");
+    const root = ref.current?.closest(".guest-lux[data-guest-theme]");
     if (!root) return;
     let dark = false;
     try {

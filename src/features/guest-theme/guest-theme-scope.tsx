@@ -48,18 +48,16 @@ export function GuestThemeScope({
       data-brand-header={brand?.colors.header ? "" : undefined}
       data-brand-script={brand?.scriptFont ? "" : undefined}
       data-demo={demo ? "" : undefined}
-      // The demo palette a guest picked is set before the first paint (below).
-      suppressHydrationWarning={demo}
+      // The light/dark choice a guest made is set before the first paint (below).
+      suppressHydrationWarning
       style={style}
     >
-      {demo && (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem(${JSON.stringify(DEMO_PALETTE_KEY)})==="dark")document.currentScript.parentElement.setAttribute("data-demo-palette","dark")}catch(e){}`,
-          }}
-        />
-      )}
-      {demo && <DemoPaletteSync />}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{if(localStorage.getItem(${JSON.stringify(DEMO_PALETTE_KEY)})==="dark")document.currentScript.parentElement.setAttribute("data-demo-palette","dark")}catch(e){}`,
+        }}
+      />
+      <DemoPaletteSync />
       {page && <style dangerouslySetInnerHTML={{ __html: overscroll(page) }} />}
       {children}
       {fonts && <BrandFonts href={fonts} />}
