@@ -139,9 +139,49 @@ These involve money, so they're yours. Nothing changes until you answer.
 2. **Add-on prices.** 5,000 ֏ each for the POS connection and "We do it for you"? (You had 5,000 or 10,000 ֏ for "We do it for you".)
 3. **Hosting when the first café pays.** (a) Vercel Pro and later Supabase Pro, about 16,800 ֏ a month together; or (b) first try a free host that allows commercial use, which takes engineering time and carries some risk. Also: should the pilot itself move off Vercel Hobby before it starts?
 
+4. **Tablets.** For cafés without a kitchen screen, may we buy tablets and let cafés pay them back over 3 months (option C in section 8)? And should we lend one tablet to each pilot café? Each tablet is about 50,000 ֏ of our money up front.
+
 After your answers, `pricing.md`, the landing pricing band and the pitch files are updated together.
 
-## 8. Ready-to-paste Armenian text (if Option 2 is approved)
+## 8. Cafés without tablets
+
+Added on 7 Dec 2026 at the owner's request. Pativ runs in any browser, so the hardware a café needs is small. Guests use their own phones. Waiters can use their own phones with the ready-made staff logins (ADR-067). The one thing most cafés lack is **a screen in the kitchen** (and a second at the bar if drinks are made separately, `onboarding-a-cafe.md`).
+
+### What a kitchen screen costs in Yerevan
+
+| Item | Price | Source (7 Dec 2026) | Confidence |
+|---|---|---|---|
+| Samsung Galaxy Tab A9, 8.7", Wi-Fi 4/64 GB | 43,900–44,900 ֏ | pixel.am, shop.viva.am (search results; both pages refused direct reading) | Indirect |
+| Samsung Galaxy Tab A9+, 11", LTE 64 GB | 102,900 ֏ | [mobilecentre.am](https://www.mobilecentre.am/search/?searchData=Tab+A9) | Confirmed. A Wi-Fi-only 11" tablet should cost less; price not found |
+| Desk stand | from about 2,500 ֏ | [mobilecentre.am holders](https://www.mobilecentre.am/category/holder/146/153/) | Indirect; a wall mount wasn't found |
+| A spare phone, an old laptop or a smart TV with a browser | 0 ֏ | What the café already has | Works today |
+
+**Working figure: about 50,000 ֏ for one kitchen screen with a stand.** About 100,000 ֏ if the café also wants one at the bar.
+
+### Four ways to handle it
+
+| | How | What the café pays | What it costs us | Risk to us |
+|---|---|---|---|---|
+| **A. Use what they have** | A spare phone, an old laptop or a TV browser in the kitchen | Nothing extra | Nothing | None. A small screen is harder for cooks to read |
+| **B. The café buys it** | We name one model and help set it up | About 50,000 ֏ once, from a shop | Nothing | None |
+| **C. Pay in parts with Pativ** (recommended for cafés with nothing) | We buy the tablet, and the café pays its cost back with the monthly invoice. After that the tablet is theirs | +17,000 ֏ a month for 3 months, then the normal price | About 50,000 ֏ up front per café, back within 3 months | Small: if a café leaves in the first 3 months, it pays the rest or returns the tablet |
+| **D. Rent** | The tablet stays ours | +5,000 ֏ a month, minimum 12 months, deposit 20,000 ֏ | About 50,000 ֏ per café, paid back in about 10 months | Higher: grease and drops in the kitchen, and cafés close or change hands often (`video-notes.md`, A4) |
+
+What a café with no tablet pays in each case, Service plan at 15,000 ֏:
+
+| Month | A | B | C | D |
+|---|---|---|---|---|
+| Before starting | 0 | ~50,000 ֏ (shop) | 0 | 20,000 ֏ deposit |
+| 1 (free month) | 0 | 0 | 17,000 ֏ | 5,000 ֏ |
+| 2–3 | 15,000 ֏ | 15,000 ֏ | 32,000 ֏ | 20,000 ֏ |
+| 4–12 | 15,000 ֏ | 15,000 ֏ | 15,000 ֏ | 20,000 ֏ |
+| First year in total | 165,000 ֏ | ~215,000 ֏ | 216,000 ֏ | 225,000 ֏ + 20,000 ֏ deposit (returned) |
+
+Recommendation: **keep the Pativ price the same with or without tablets.** Offer A first, B to cafés that can pay at once, and C to cafés that can't. Leave D out for now. It ties up the most of our money, the tablet sits in the riskiest room in the café, and it makes Pativ look like a hardware rental. For the pilot, lend the founding cafés one tablet each and take it back or sell it to them at cost afterwards.
+
+This is a money decision. Options C and D, and lending tablets in the pilot, mean we spend about 50,000 ֏ per café before it pays, and under the free-only rule that needs the owner's approval. A and B cost us nothing.
+
+## 9. Ready-to-paste Armenian text (if Option 2 is approved)
 
 Not on the site yet. A native speaker should read it once before it goes live.
 
