@@ -68,6 +68,7 @@ import {
   ReceiptText,
   RotateCcw,
   Send,
+  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 import { AnimatedCircularProgressBar } from "@/components/magicui/animated-circular-progress-bar";
@@ -238,9 +239,16 @@ function RecommendedCard({
         menuHref={menuHref}
         onAdd={onAdd}
         heading={
-          <h2 id="rec-title" className={`${SECTION_TITLE} min-w-0`}>
-            {t("order.recommended")}
-          </h2>
+          <div className="min-w-0">
+            <h2 id="rec-title" className={SECTION_TITLE}>
+              {t("order.recommended")}
+            </h2>
+            {/* Why these dishes: the café's own pairings with what is ordered. */}
+            <p className="text-muted text-label mt-0.5 flex items-center gap-1.5">
+              <Sparkles size={15} aria-hidden className="text-accent-text flex-none" />
+              {t("order.recommendedWhy")}
+            </p>
+          </div>
         }
       />
     </section>

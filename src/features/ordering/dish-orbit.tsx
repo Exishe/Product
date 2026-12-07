@@ -180,6 +180,7 @@ export function DishOrbit({
       set(heads.current, i, i === from);
       set(bodies.current, i, i === from);
     }
+    setActIndex(from);
     if (from === to || reduced.current) {
       setActIndex(to);
       for (let i = 0; i < n; i++) {
@@ -206,12 +207,18 @@ export function DishOrbit({
     const toBody = bodies.current[to];
     // plates: out over the top, the next swings in from the far side
     set(plates.current, to, true);
-    // The stacked layout (a phone): the plates swing inside their round
-    // window, and the name, price, description and button change together in
-    // one short fade, so the old and new text never draw over each other.
+    // The stacked layout (a phone's recommendation card): the plate slides out
+    // to one side and the next slides in from the other (the far orbit pivot
+    // only cut the large plate into odd shapes there), and the name, price,
+    // description and button change together in one short fade.
     const stacked = (root.current?.clientWidth ?? 960) < 768;
-    go(fromPlate, [{ transform: "rotate(0deg)" }, { transform: `rotate(${SWING * dir}deg)` }], 460, "cubic-bezier(0.5,0,0.9,0.5)");
-    go(toPlate, [{ transform: `rotate(${-SWING * dir}deg)`, opacity: 0.2 }, { transform: "rotate(0deg)", opacity: 1 }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 140);
+    if (stacked) {
+      go(fromPlate, [{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${-40 * dir}%)`, opacity: 0 }], 260, "cubic-bezier(0.4,0,1,1)");
+      go(toPlate, [{ transform: `translateX(${40 * dir}%)`, opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], 380, "cubic-bezier(0,0,0.2,1)", 120);
+    } else {
+      go(fromPlate, [{ transform: "rotate(0deg)" }, { transform: `rotate(${SWING * dir}deg)` }], 460, "cubic-bezier(0.5,0,0.9,0.5)");
+      go(toPlate, [{ transform: `rotate(${-SWING * dir}deg)`, opacity: 0.2 }, { transform: "rotate(0deg)", opacity: 1 }], 700, "cubic-bezier(0.15,0.8,0.2,1)", 140);
+    }
     let swaps: number[];
     if (stacked) {
       const fade = (el: Element | null | undefined, out: boolean, delay = 0) =>
@@ -262,6 +269,7 @@ export function DishOrbit({
     const done = window.setTimeout(() => {
       running.current.forEach((a) => a.cancel());
       running.current = [];
+      setActIndex(to);
       for (let i = 0; i < n; i++) {
         set(plates.current, i, i === to);
         set(heads.current, i, i === to);
