@@ -395,6 +395,16 @@ body:has(.admin-shell) {
 }
 /* The front door (landing, sign-in, sign-up, pairing, 404) is one white
    page, so iOS overscroll and the browser bar match it. */
+/* The landing headline (page.tsx). */
+.landing-title {
+  font-family: var(--font-noto-serif-armenian), var(--font-noto-serif), Georgia, serif;
+  font-variation-settings: "wdth" 87.5;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 55%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 body:has(:is(.auth-shell, .landing-page)) {
   background: var(--color-white);
 }

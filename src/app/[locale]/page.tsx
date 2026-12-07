@@ -171,11 +171,15 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
         <section
           className={`${container} grid gap-10 pt-6 pb-14 md:pt-10 md:pb-20 lg:grid-cols-12 lg:items-start lg:gap-8 lg:pt-10`}
         >
-          <div className="lg:col-span-6 lg:pt-6">
-            <h1 className="m-0 max-w-[18em] text-[1.625rem] leading-[1.2] font-semibold tracking-[-0.01em] text-balance md:text-[1.875rem] xl:text-[2rem]">
-              {t("title")}
-            </h1>
-            <div id="landing-hero-cta" className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-8">
+          {/* The headline on one line across the hero from 768 px (owner, 7 Dec):
+              Noto Serif Armenian, a touch condensed, in one blue-to-violet
+              gradient (#1d4ed8 → #6d28d9, both 6.7:1 or better on white).
+              On a phone it wraps in the same style. */}
+          <h1 className="landing-title m-0 pb-1 text-[1.75rem] leading-[1.2] font-semibold text-balance md:text-[clamp(1.75rem,2.9vw,2.75rem)] md:whitespace-nowrap lg:col-span-12">
+            {t("title")}
+          </h1>
+          <div className="lg:col-span-6 lg:pt-2">
+            <div id="landing-hero-cta" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={demoHref}
                 className="bg-pativ-blue hover:bg-pativ-blue-deep inline-flex min-h-12 items-center justify-center rounded-full px-5 text-label font-semibold text-white no-underline"
