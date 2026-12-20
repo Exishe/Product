@@ -53,6 +53,21 @@ end $$;
 select pg_temp.add_table(:'r_show', false) as open_ts \gset
 select pg_temp.add_table(:'r_show', true) as closed_ts \gset
 select pg_temp.add_table(:'r_other', false) as other_ts \gset
+
+-- Idle clean-up: a table quiet for two hours goes, one with a phone seen now stays.
+select pg_temp.add_table(:'r_show', false) as idle_ts \gset
+select pg_temp.add_table(:'r_show', false) as busy_ts \gset
+update public.guest_sessions set last_seen_at = now() - interval '2 hours' where table_session_id in (:'idle_ts', :'open_ts');
+update public.table_sessions set opened_at = now() - interval '2 hours' where id in (:'idle_ts', :'busy_ts', :'open_ts');
+update public.service_requests set created_at = now() - interval '2 hours', last_pressed_at = now() - interval '2 hours' where table_session_id in (:'idle_ts', :'busy_ts', :'open_ts');
+update public.guest_sessions set last_seen_at = now() where table_session_id = :'busy_ts';
+select private.reset_showcase_live('pativ-demo', interval '60 minutes') as idle_res \gset
+select test.ok(not exists (select 1 from public.table_sessions where id = :'idle_ts'), 'an idle table is freed');
+select test.ok(exists (select 1 from public.table_sessions where id = :'busy_ts'), 'a table in use stays');
+select test.ok(exists (select 1 from public.table_sessions where id = :'closed_ts'), 'the idle run keeps finished tables');
+select test.ok(exists (select 1 from public.table_sessions where id = :'other_ts'), 'the idle run keeps other cafés');
+-- the busy table goes in the full nightly run below
+select test.ok((:'idle_res'::jsonb ->> 'orders')::integer = 2, 'the idle run removed the two quiet tables'' orders');
 select count(*) as show_tables_before from public.tables where restaurant_id = :'r_show' \gset
 select count(*) as show_items_before from public.items where restaurant_id = :'r_show' \gset
 
