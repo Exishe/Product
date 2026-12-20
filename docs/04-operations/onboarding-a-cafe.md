@@ -6,6 +6,8 @@ Owner: whoever does the visit. Frequency: every new café. Last tested: not yet;
 
 ## Before the visit (the day before, 10 minutes by phone)
 
+The café-facing version of this list (Armenian and Russian) is page 3 of `docs/05-business/print/pativ-demo-kit.pdf`; send it as a photo after the owner says yes.
+
 Ask the owner to have ready:
 
 - [ ] The paper menu, or the current price list, with prices up to date.
