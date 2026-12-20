@@ -287,7 +287,9 @@ test("the guest menu downloads little JavaScript of its own", async ({ page, bro
     `guest menu JS: ${totalKb.toFixed(1)} KB in total, ${kb(own).toFixed(1)} KB beyond the framework, ${kb(later).toFixed(1)} KB loaded later (animations)`,
   );
   expect([...own, ...later].every(([path]) => !path.includes("supabase"))).toBe(true);
-  expect(kb(own)).toBeLessThan(25);
+  // 35 KB since ADR-109 (was 25): measured 33.3 KB on 20 Dec; the menu shows in
+  // about 2 s on slow 4G with a 4x slower CPU, so the gap was not worth a rewrite.
+  expect(kb(own)).toBeLessThan(35);
   expect(kb(later)).toBeLessThan(10);
 });
 
