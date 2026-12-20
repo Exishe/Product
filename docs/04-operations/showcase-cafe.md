@@ -41,3 +41,7 @@ The script is idempotent: running it again looks up what exists and sets it back
 ## Blanca additions
 
 `blanca` part, additive only (nothing deleted or overwritten; it never calls `save_item`, which would reset tags): dish types for every dish it can read from section names (list of untyped ones printed), ingredients with grams for eight real dishes, four of them with a key ingredient (cappuccino: milk → oat milk +300; salmon steak: salmon → trout -500; mille-feuille: forest berries → raspberry; burrata: no substitute), owner pairings for five dishes, a promo created but OFF, game rewards configured but OFF, menu published.
+
+## Owner login for demos
+
+The owner is `pativ-showcase@example.com` (not a real mailbox, so "forgot password" can't reach it). On 20 Dec 2026 the password was lost with a cloud container and set again with one SQL `update auth.users set encrypted_password = extensions.crypt(<new>, extensions.gen_salt('bf'))` on that user only. The password is kept by the owner of Pativ, never in git. Anyone with it can edit the demo menu; `scripts/seed-showcase.mjs showcase` puts the menu back. Open tables are cleared every night (ADR-107).
